@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
+## [7.2.0] - 2026-11-26
+
+### Added
+
+- `HttpClientOptions.requestCompressedResponses` option (`true` by default) to explicitly ask servers for compressed responses. It sends `Accept-Encoding: gzip, compress, deflate, br`, which is what axios 1.x already sent implicitly, so the requests of existing 7.x consumers do not change. Set it to `false` to send `Accept-Encoding: identity`. An `Accept-Encoding` header specified on the request always takes precedence.
+- Consumers on versions older than 7.0.0 did not send the `Accept-Encoding` header and receive compressed responses after upgrading.
+
 ## [7.1.1] - 2026-11-20
 
 ### Changed
