@@ -19,9 +19,7 @@ import { CacheOptions, setupCache } from 'axios-cache-interceptor';
 
 const invalidToken: string = 'Invalid token';
 
-const compressedResponseEncodings: string = 'gzip, compress, deflate, br';
-
-const uncompressedResponseEncoding: string = 'identity';
+const compressedResponseEncoding: string = 'gzip';
 
 /**
  * Allows to specify which http data should be logged.
@@ -288,11 +286,9 @@ export default class HttpClient {
   }
 
   private setAcceptEncodingIfNotSpecified(config: InternalAxiosRequestConfig): void {
-    config.headers.set(
-      'Accept-Encoding',
-      this.requestCompressedResponses ? compressedResponseEncodings : uncompressedResponseEncoding,
-      false,
-    );
+    if (this.requestCompressedResponses) {
+      config.headers.set('Accept-Encoding', compressedResponseEncoding, false);
+    }
   }
 
   /**
@@ -451,9 +447,9 @@ export interface HttpClientOptions {
    */
   whitelistedDomains?: string[];
   /**
-   * Ask servers for compressed responses by sending `Accept-Encoding: gzip, compress, deflate, br` (true by default).
-   * Compressed responses are decompressed transparently. Set to `false` to send `Accept-Encoding: identity` and
-   * request uncompressed responses. An `Accept-Encoding` header specified on the request always takes precedence.
+   * Ask servers for gzip compressed responses by sending `Accept-Encoding: gzip` (true by default).
+   * Compressed responses are decompressed transparently. Set to `false` to not set the `Accept-Encoding` header and
+   * leave it to the HTTP client. An `Accept-Encoding` header specified on the request always takes precedence.
    * Requesting compressed responses reduces the transferred data and therefore the NAT gateway costs.
    */
   requestCompressedResponses?: boolean;
