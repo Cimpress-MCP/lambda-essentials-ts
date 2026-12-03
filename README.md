@@ -70,7 +70,7 @@ let httpClient = new HttpClient({
     },
   },
   timeout: 1000,
-  requestCompressedResponses: true, // default, sends `Accept-Encoding: gzip`
+  requestCompressedResponses: true, // sends `Accept-Encoding: gzip`, not set by default
 });
 
 let headers = {};
@@ -83,18 +83,16 @@ let putResponse = await httpClient.put('VALID_URL', data, { headers });
 
 #### Compressed responses
 
-By default `HttpClient` asks servers for compressed responses by sending `Accept-Encoding: gzip` and decompresses them transparently.
+By default `HttpClient` does not set the `Accept-Encoding` header. Enable `requestCompressedResponses` to ask servers for gzip compressed responses, which are decompressed transparently.
 When the server supports it, this reduces the transferred data and therefore the NAT gateway costs.
 
 ```typescript
-// do not set the `Accept-Encoding` header, axios then sends its own default
-new HttpClient({ requestCompressedResponses: false });
+// sends `Accept-Encoding: gzip`
+new HttpClient({ requestCompressedResponses: true });
 
 // an `Accept-Encoding` header specified on the request always takes precedence
 await httpClient.get('VALID_URL', { headers: { 'Accept-Encoding': 'identity' } });
 ```
-
-Versions before 7.0.0 do not send the `Accept-Encoding` header, upgrade to get compressed responses.
 
 If you wish to override [the axios defaults](https://github.com/axios/axios#config-defaults) and/or add your [own interceptors](https://github.com/axios/axios#interceptors),
 provide an [axios instance](https://github.com/axios/axios) in the configuration object.

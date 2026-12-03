@@ -10,8 +10,7 @@ This is the first stable release of the 8.x line. It includes all changes of `8.
 
 ### Added
 
-- `HttpClientOptions.requestCompressedResponses` option (`true` by default) to explicitly ask servers for compressed responses. It sends `Accept-Encoding: gzip`, so servers answer with gzip, which every server and proxy supports and the HTTP client decompresses transparently. axios 1.x already negotiated compression implicitly (`gzip, compress, deflate, br`), so existing consumers keep receiving compressed responses, now limited to gzip. Set it to `false` to not set the header and leave it to the HTTP client (axios then sends its default). An `Accept-Encoding` header specified on the request always takes precedence.
-- Consumers on versions older than 7.0.0 did not send the `Accept-Encoding` header and receive compressed responses after upgrading.
+- `HttpClientOptions.requestCompressedResponses` option (`false` by default) to explicitly ask servers for gzip compressed responses by sending `Accept-Encoding: gzip`. By default no `Accept-Encoding` header is set by `HttpClient`, so the requests of existing consumers do not change. An `Accept-Encoding` header specified on the request always takes precedence.
 
 ## [8.0.0-beta] - 2026-11-25
 
