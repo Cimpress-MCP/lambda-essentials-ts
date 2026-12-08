@@ -490,7 +490,7 @@ describe('HttpClient', () => {
       });
     });
 
-    test('keeps the Accept-Encoding default of the provided axios instance without mutating it', async () => {
+    test('keeps the Accept-Encoding default of the provided axios instance', async () => {
       const axiosInstance = axios.create();
       axiosInstance.defaults.headers.common['Accept-Encoding'] = 'identity';
       const mockAdapter = new MockAdapter(axiosInstance);
@@ -507,21 +507,32 @@ describe('HttpClient', () => {
       expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toEqual('identity');
     });
 
-    test('does not add Accept-Encoding to the defaults of the provided axios instance', async () => {
-      const { httpClient, axiosInstance } = buildHttpClient({ requestCompressedResponses: true });
+    test('keeps a lowercase accept-encoding default of the provided axios instance', async () => {
+      const axiosInstance = axios.create();
+      axiosInstance.defaults.headers.common['accept-encoding'] = 'identity';
+      const mockAdapter = new MockAdapter(axiosInstance);
+      mockAdapter.onAny().reply(200, {});
+      const httpClient = new HttpClient({
+        client: axiosInstance,
+        logFunction: jest.fn(),
+        requestCompressedResponses: true,
+      });
 
       await httpClient.get(url);
 
-      expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toBeUndefined();
+      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual('identity');
     });
 
-    test('does not mutate the headers passed by the caller', async () => {
-      const { httpClient } = buildHttpClient({ requestCompressedResponses: true });
-      const headers = { 'x-custom': 'value' };
+    test('adds Accept-Encoding to the defaults of the provided axios instance when the option is true', () => {
+      const { axiosInstance } = buildHttpClient({ requestCompressedResponses: true });
 
-      await httpClient.get(url, { headers });
+      expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toEqual(compressedEncoding);
+    });
 
-      expect(headers).toEqual({ 'x-custom': 'value' });
+    test('does not add Accept-Encoding to the defaults of the provided axios instance when the option is omitted', () => {
+      const { axiosInstance } = buildHttpClient();
+
+      expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toBeUndefined();
     });
 
     test('does not change the headers returned by createHeadersWithResolvedToken', async () => {

@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import axios, {
   AxiosError,
-  AxiosHeaders,
   AxiosHeaderValue,
   AxiosInstance,
   AxiosRequestConfig,
@@ -51,8 +50,6 @@ export default class HttpClient {
 
   private readonly whitelistedDomains?: string[];
 
-  private readonly requestCompressedResponses: boolean;
-
   /**
    * Create a new Instance of the HttpClient
    */
@@ -69,7 +66,6 @@ export default class HttpClient {
     this.clientExceptionStatusCodeMapOverride = options?.clientExceptionStatusCodeMapOverride;
     this.client = options?.client ?? axios.create();
     this.whitelistedDomains = options?.whitelistedDomains;
-    this.requestCompressedResponses = options?.requestCompressedResponses ?? false;
 
     if (this.enableCache) {
       setupCache(this.client, {
@@ -108,19 +104,16 @@ export default class HttpClient {
       this.client.defaults.timeout = this.timeout;
     }
 
-    this.client.interceptors.request.use(
-      (originalConfig) => {
-        const config: InternalAxiosRequestConfig = this.requestCompressedResponses
-          ? {
-              ...originalConfig,
-              headers: new AxiosHeaders(originalConfig.headers).set(
-                'Accept-Encoding',
-                compressedResponseEncoding,
-                false,
-              ),
-            }
-          : originalConfig;
+    const commonHeaders = this.client.defaults.headers.common;
+    const hasAcceptEncodingDefault = Object.keys(commonHeaders).some(
+      (header) => header.toLowerCase() === 'accept-encoding',
+    );
+    if (options?.requestCompressedResponses && !hasAcceptEncodingDefault) {
+      commonHeaders['Accept-Encoding'] = compressedResponseEncoding;
+    }
 
+    this.client.interceptors.request.use(
+      (config) => {
         if (this.logOptions.enabledLogs.includes(HttpLogType.requests)) {
           this.logFunction({
             title: 'HTTP Request',
@@ -452,8 +445,9 @@ export interface HttpClientOptions {
   whitelistedDomains?: string[];
   /**
    * Ask servers for gzip compressed responses by sending `Accept-Encoding: gzip` (false by default, in which case
-   * no `Accept-Encoding` header is set and the HTTP client decides). Compressed responses are decompressed
-   * transparently. An `Accept-Encoding` header specified on the request always takes precedence.
+   * no `Accept-Encoding` header is set and the HTTP client decides). The header is added to the defaults of the
+   * axios client unless it already defines one. Compressed responses are decompressed transparently.
+   * An `Accept-Encoding` header specified on the request always takes precedence.
    * Requesting compressed responses reduces the transferred data and therefore the NAT gateway costs.
    */
   requestCompressedResponses?: boolean;
