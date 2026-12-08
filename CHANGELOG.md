@@ -4,9 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
-## [8.1.0] - 2026-12-01
-
-This is the first stable release of the 8.x line. It includes all changes of `8.0.0-beta` below, including the breaking ones (Node.js 22+, `retry-axios` 4), see [Migrating from 7.x](#migrating-from-7x).
+## [8.1.0] - 2026-12-08
 
 ### Added
 
