@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
+## [8.0.1] - 2026-12-09
+
+### Changed
+
+- Upgrade `axios` to 1.22.0, `retry-axios` to 4.0.4 and `@aws-sdk/client-kms` / `@aws-sdk/client-secrets-manager` to 3.1187.0.
+- Upgrade the dev dependencies `@types/node`, `eslint`, `lint-staged` and `prettier`.
+- Refresh transitive dev dependencies (`@babel/core`, `cross-spawn`, `glob`, `minimatch`) to fix audit findings.
+
 ## [8.0.0-beta] - 2026-11-25
 
 ### Changed
