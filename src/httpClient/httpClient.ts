@@ -104,12 +104,8 @@ export default class HttpClient {
       this.client.defaults.timeout = this.timeout;
     }
 
-    const commonHeaders = this.client.defaults.headers.common;
-    const hasAcceptEncodingDefault = Object.keys(commonHeaders).some(
-      (header) => header.toLowerCase() === 'accept-encoding',
-    );
-    if (options?.requestCompressedResponses && !hasAcceptEncodingDefault) {
-      commonHeaders['Accept-Encoding'] = compressedResponseEncoding;
+    if (options?.requestCompressedResponses) {
+      this.client.defaults.headers.common['Accept-Encoding'] = compressedResponseEncoding;
     }
 
     this.client.interceptors.request.use(
@@ -445,9 +441,9 @@ export interface HttpClientOptions {
   whitelistedDomains?: string[];
   /**
    * Ask servers for gzip compressed responses by sending `Accept-Encoding: gzip` (false by default, in which case
-   * no `Accept-Encoding` header is set and the HTTP client decides). The header is added to the defaults of the
-   * axios client unless it already defines one. Compressed responses are decompressed transparently.
-   * An `Accept-Encoding` header specified on the request always takes precedence.
+   * no `Accept-Encoding` header is set and the HTTP client decides). The header is set in the defaults of the
+   * axios client, replacing any `Accept-Encoding` default. Compressed responses are decompressed transparently.
+   * An `Accept-Encoding` header specified on a request takes precedence.
    * Requesting compressed responses reduces the transferred data and therefore the NAT gateway costs.
    */
   requestCompressedResponses?: boolean;

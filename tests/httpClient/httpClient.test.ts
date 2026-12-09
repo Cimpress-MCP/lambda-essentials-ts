@@ -490,7 +490,7 @@ describe('HttpClient', () => {
       });
     });
 
-    test('keeps the Accept-Encoding default of the provided axios instance', async () => {
+    test('replaces the Accept-Encoding default of the provided axios instance when the option is true', async () => {
       const axiosInstance = axios.create();
       axiosInstance.defaults.headers.common['Accept-Encoding'] = 'identity';
       const mockAdapter = new MockAdapter(axiosInstance);
@@ -503,11 +503,11 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual('identity');
-      expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toEqual('identity');
+      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual(compressedEncoding);
+      expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toEqual(compressedEncoding);
     });
 
-    test('keeps a lowercase accept-encoding default of the provided axios instance', async () => {
+    test('replaces a lowercase accept-encoding default of the provided axios instance when the option is true', async () => {
       const axiosInstance = axios.create();
       axiosInstance.defaults.headers.common['accept-encoding'] = 'identity';
       const mockAdapter = new MockAdapter(axiosInstance);
@@ -520,7 +520,7 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual('identity');
+      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual(compressedEncoding);
     });
 
     test('adds Accept-Encoding to the defaults of the provided axios instance when the option is true', () => {
