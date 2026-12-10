@@ -19,6 +19,8 @@ import { CacheOptions, setupCache } from 'axios-cache-interceptor';
 
 const invalidToken: string = 'Invalid token';
 
+const compressedResponseEncoding: string = 'gzip';
+
 /**
  * Allows to specify which http data should be logged.
  */
@@ -100,6 +102,10 @@ export default class HttpClient {
 
     if (this.timeout) {
       this.client.defaults.timeout = this.timeout;
+    }
+
+    if (options?.requestCompressedResponses) {
+      this.client.defaults.headers.common['Accept-Encoding'] = compressedResponseEncoding;
     }
 
     this.client.interceptors.request.use(
@@ -433,6 +439,14 @@ export interface HttpClientOptions {
    * If provided forwards JWT token only to whitelisted domains
    */
   whitelistedDomains?: string[];
+  /**
+   * Ask servers for gzip compressed responses by sending `Accept-Encoding: gzip` (false by default, in which case
+   * no `Accept-Encoding` header is set and the HTTP client decides). The header is set in the defaults of the
+   * axios client, replacing any `Accept-Encoding` default. Compressed responses are decompressed transparently.
+   * An `Accept-Encoding` header specified on a request takes precedence.
+   * Requesting compressed responses reduces the transferred data and therefore the NAT gateway costs.
+   */
+  requestCompressedResponses?: boolean;
 }
 
 /**

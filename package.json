@@ -1,6 +1,6 @@
 {
   "name": "lambda-essentials-ts",
-  "version": "8.0.1",
+  "version": "8.1.0",
   "description": "A selection of the finest modules supporting authorization, API routing, error handling, logging and sending HTTP requests.",
   "main": "lib/index.js",
   "private": false,

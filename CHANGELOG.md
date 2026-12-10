@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
+## [8.1.0] - 2026-12-10
+
+### Added
+
+- `HttpClientOptions.requestCompressedResponses` option (`false` by default) to explicitly ask servers for gzip compressed responses by sending `Accept-Encoding: gzip`. By default no `Accept-Encoding` header is set by `HttpClient`, so the requests of existing consumers do not change. An `Accept-Encoding` header specified on the request always takes precedence.
+
 ## [8.0.1] - 2026-12-09
 
 ### Changed
