@@ -4,11 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
-## [8.1.0] - 2026-12-08
+## [8.1.0] - 2026-12-10
 
 ### Added
 
 - `HttpClientOptions.requestCompressedResponses` option (`false` by default) to explicitly ask servers for gzip compressed responses by sending `Accept-Encoding: gzip`. By default no `Accept-Encoding` header is set by `HttpClient`, so the requests of existing consumers do not change. An `Accept-Encoding` header specified on the request always takes precedence.
+
+## [8.0.1] - 2026-12-09
+
+### Changed
+
+- Upgrade `axios` to 1.22.0, `retry-axios` to 4.0.4 and `@aws-sdk/client-kms` / `@aws-sdk/client-secrets-manager` to 3.1187.0.
+- Upgrade the dev dependencies `@types/node`, `eslint`, `lint-staged` and `prettier`.
+- Refresh transitive dev dependencies (`@babel/core`, `cross-spawn`, `glob`, `minimatch`) to fix audit findings.
 
 ## [8.0.0-beta] - 2026-11-25
 
