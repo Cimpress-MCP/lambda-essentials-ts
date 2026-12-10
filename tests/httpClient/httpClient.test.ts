@@ -1,4 +1,4 @@
-import axios, { AxiosHeaders, AxiosHeaderValue, AxiosRequestConfig } from 'axios';
+import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
 import md5 from 'md5';
 import { InternalException } from '../../src';
 import HttpClient, { HttpClientOptions } from '../../src/httpClient/httpClient';
@@ -431,19 +431,6 @@ describe('HttpClient', () => {
       return { httpClient, mockAdapter, axiosInstance };
     };
 
-    const getSentHeaders = (request: AxiosRequestConfig): InstanceType<typeof AxiosHeaders> => {
-      const sentHeaders = new AxiosHeaders();
-      Object.entries(request.headers ?? {}).forEach(([name, value]) => {
-        if (value !== undefined) {
-          sentHeaders.set(name, value);
-        }
-      });
-      return sentHeaders;
-    };
-
-    const getSentAcceptEncoding = (request: AxiosRequestConfig): AxiosHeaderValue | undefined =>
-      getSentHeaders(request).get('Accept-Encoding');
-
     afterEach(() => {
       jest.resetAllMocks();
     });
@@ -453,7 +440,7 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toBeUndefined();
+      expect(mockAdapter.history.get[0].headers?.['Accept-Encoding']).toBeUndefined();
     });
 
     test('does not set the Accept-Encoding header when the option is false', async () => {
@@ -461,7 +448,7 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toBeUndefined();
+      expect(mockAdapter.history.get[0].headers?.['Accept-Encoding']).toBeUndefined();
     });
 
     methods.forEach((method) => {
@@ -470,7 +457,9 @@ describe('HttpClient', () => {
 
         await httpClient[method](url, {});
 
-        expect(getSentAcceptEncoding(mockAdapter.history[method][0])).toEqual(compressedEncoding);
+        expect(mockAdapter.history[method][0].headers?.['Accept-Encoding']).toEqual(
+          compressedEncoding,
+        );
       });
     });
 
@@ -486,7 +475,7 @@ describe('HttpClient', () => {
 
         await httpClient.get(url, { headers: { [header]: 'identity' } });
 
-        expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual('identity');
+        expect(mockAdapter.history.get[0].headers?.['Accept-Encoding']).toEqual('identity');
       });
     });
 
@@ -503,7 +492,7 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual(compressedEncoding);
+      expect(mockAdapter.history.get[0].headers?.['Accept-Encoding']).toEqual(compressedEncoding);
       expect(axiosInstance.defaults.headers.common['Accept-Encoding']).toEqual(compressedEncoding);
     });
 
@@ -520,7 +509,7 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual(compressedEncoding);
+      expect(mockAdapter.history.get[0].headers?.['accept-encoding']).toEqual(compressedEncoding);
     });
 
     test('adds Accept-Encoding to the defaults of the provided axios instance when the option is true', () => {
@@ -559,10 +548,10 @@ describe('HttpClient', () => {
 
       await httpClient.get(url);
 
-      const sentHeaders = getSentHeaders(mockAdapter.history.get[0]);
-      expect(sentHeaders.get('Authorization')).toEqual(`Bearer ${testToken}`);
-      expect(sentHeaders.get('orion-correlation-id-root')).toEqual(testCorrelationId);
-      expect(sentHeaders.get('Accept-Encoding')).toEqual(compressedEncoding);
+      const sentHeaders = mockAdapter.history.get[0].headers;
+      expect(sentHeaders?.Authorization).toEqual(`Bearer ${testToken}`);
+      expect(sentHeaders?.['orion-correlation-id-root']).toEqual(testCorrelationId);
+      expect(sentHeaders?.['Accept-Encoding']).toEqual(compressedEncoding);
     });
 
     test('keeps requesting compressed responses when the authorization header is stripped for a non-whitelisted domain', async () => {
@@ -574,9 +563,9 @@ describe('HttpClient', () => {
 
       await httpClient.get('https://evil.com');
 
-      const sentHeaders = getSentHeaders(mockAdapter.history.get[0]);
-      expect(sentHeaders.get('Authorization')).toBeUndefined();
-      expect(sentHeaders.get('Accept-Encoding')).toEqual(compressedEncoding);
+      const sentHeaders = mockAdapter.history.get[0].headers;
+      expect(sentHeaders?.Authorization).toBeUndefined();
+      expect(sentHeaders?.['Accept-Encoding']).toEqual(compressedEncoding);
     });
 
     test('serves subsequent requests from the cache', async () => {
@@ -589,7 +578,7 @@ describe('HttpClient', () => {
       await httpClient.get(url);
 
       expect(mockAdapter.history.get.length).toBe(1);
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual(compressedEncoding);
+      expect(mockAdapter.history.get[0].headers?.['Accept-Encoding']).toEqual(compressedEncoding);
     });
 
     test('sends the same Accept-Encoding on every retry attempt', async () => {
@@ -607,8 +596,8 @@ describe('HttpClient', () => {
       await httpClient.get(url);
 
       expect(mockAdapter.history.get.length).toBe(2);
-      expect(getSentAcceptEncoding(mockAdapter.history.get[0])).toEqual(compressedEncoding);
-      expect(getSentAcceptEncoding(mockAdapter.history.get[1])).toEqual(compressedEncoding);
+      expect(mockAdapter.history.get[0].headers?.['Accept-Encoding']).toEqual(compressedEncoding);
+      expect(mockAdapter.history.get[1].headers?.['Accept-Encoding']).toEqual(compressedEncoding);
     });
   });
 });
